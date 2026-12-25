@@ -14,5 +14,7 @@
 !/examples/transfer.csv
 /scripts/*
 !/scripts/check_motion.py
+!/scripts/diagnose.py
 /tests/*
 !/tests/test_motion.py
+!/tests/test_diagnose.py

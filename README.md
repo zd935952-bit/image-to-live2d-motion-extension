@@ -38,24 +38,31 @@ git clone https://github.com/zd935952-bit/image-to-live2d-motion-extension.git "
 
 ## 技术文档
 
+[分步诊断实验](references/lab.md)提供袖口截面测量、腕点可达性、手图双锚配准与异常回滚检查。两个几何实验使用合成坐标，不读取模型。
+
 | 专题 | 内容 |
 |---|---|
+| [直臂宽袖：R05](references/straight-sleeve.md) | 斜截面接触、布面释放、腕部滑移、腋下暗带 |
 | [肩肘腕与宽袖](references/arms.md) | 关节隔离测试、落肩缝定位、近脸腕部轨迹 |
 | [接触与手型切换](references/contact.md) | 道具取放、托腮支撑、指尖与发束的接触时序 |
 | [Web 绘制与参数混合](references/web.md) | 待机与动作优先级、跨画布对齐、顶点恢复 |
 | [验收与复测](references/validation.md) | 采样格式、复位误差、画面对照与宿主检查 |
 | [案例：佳代子 FINAL 1.0](references/case.md) | 原生绑定与 Web 扩展的分工、取放时序及验证范围 |
 
-## 取放动作检查工具
+## 诊断工具
 
 在仓库根目录运行，需 Python 3.9 或更高版本，仅使用标准库。
 
 ~~~sh
+python scripts/diagnose.py reach --elbow 2 3 --target 8 11 --limit 5
+python scripts/diagnose.py register --root 1 1 --knuckle 3 1 --tip 4 2 --wrist 7 8 --joint 7 12 --contact 5 15
 python scripts/check_motion.py examples/transfer.csv
 python -m unittest discover -s tests
 ~~~
 
-[示例数据](examples/transfer.csv)为合成样本。检查器要求动作从空手开始，经历一次取物和一次放回，且两次切换前后的采样点均标记为已遮挡。腕点终止位置与起始位置的距离不得超过指定容差。遮挡标记由输入提供，检查器不分析图像；画面是否穿插仍需逐帧确认。
+前两条命令分别计算简化二维投影下的最近腕点和双锚配准后的指尖偏差。上例的腕点为 (5, 7)，距目标 5 个单位；配准后的指尖为 (5, 14)，距接触点 1 个单位。两项计算互相独立，不替代模型关节限位与画面检查。
+
+取放动作的[示例数据](examples/transfer.csv)为合成样本。检查器要求动作从空手开始，经历一次取物和一次放回，且两次切换前后的采样点均标记为已遮挡。腕点终止位置与起始位置的距离不得超过指定容差。遮挡标记由输入提供，检查器不分析图像；画面是否穿插仍需逐帧确认。
 
 ## 致谢与许可
 
